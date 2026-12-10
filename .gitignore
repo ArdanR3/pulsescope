@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+.pnp/
+.pnp.js
+
+# Builds & caches
+.next/
+out/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment secrets (strictly excluded; only .env.example is tracked)
+.env
+.env.*
+!.env.example
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.playwright-report/
+test-results/
