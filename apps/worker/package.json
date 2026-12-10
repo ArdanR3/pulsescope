@@ -9,6 +9,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@pulsescope/shared": "*",
     "dotenv": "^16.4.7",
     "pg": "^8.13.3"
   }

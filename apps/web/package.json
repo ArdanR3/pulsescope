@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@pulsescope/sdk-node": "*",
+    "@pulsescope/shared": "*",
     "next": "^15.3.0",
     "pg": "^8.13.3",
     "react": "^19.0.0",
