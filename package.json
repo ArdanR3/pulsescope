@@ -12,10 +12,12 @@
     "build": "npm --workspace=@pulsescope/shared run build && npm --workspace=@pulsescope/sdk-node run build && npm --workspace=@pulsescope/web run build && npm --workspace=@pulsescope/worker run build",
     "typecheck": "npm --workspace=@pulsescope/shared run typecheck && npm --workspace=@pulsescope/sdk-node run typecheck && npm --workspace=@pulsescope/web run typecheck && npm --workspace=@pulsescope/worker run typecheck",
     "test": "vitest run",
+    "test:e2e": "playwright test",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@types/node": "^22.13.0",
     "@types/pg": "^8.11.11",
     "dotenv": "^16.4.7",
