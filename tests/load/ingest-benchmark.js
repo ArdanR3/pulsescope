@@ -17,7 +17,7 @@ export const options = {
 };
 
 const BASE_URL = __ENV.BASE_URL || "http://127.0.0.1:3099";
-const API_KEY = __ENV.API_KEY || "ps_live_demo_jamplus_0000000000000000000000000001";
+const API_KEY = __ENV.API_KEY || "ps_live_demo_gitdaily_0000000000000000000000000001";
 const BATCH_SIZE = Number(__ENV.BATCH_SIZE || 25);
 
 const ROUTES = [

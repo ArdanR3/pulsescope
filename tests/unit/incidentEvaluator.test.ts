@@ -18,7 +18,7 @@ describe("formatDowntimeDuration", () => {
 
 describe("IncidentEvaluator — SERVICE_DOWN state machine", () => {
   const serviceId = "svc-1";
-  const serviceName = "BE-JAMPLUS API";
+  const serviceName = "GitDaily AI";
   const t0 = new Date("2026-04-01T10:00:00.000Z");
 
   it("does not alert on 1st failure, opens on 2nd, suppresses during 15m cooldown, and resolves with downtime duration", () => {

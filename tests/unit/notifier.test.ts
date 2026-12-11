@@ -107,9 +107,9 @@ describe("sendAlertNotification — Discord & Telegram allowlist and error safet
 describe("PulseScopeWorker — scheduler orchestration and fault isolation", () => {
   it("respects check_interval_sec, opens/resolves incidents, and survives notification errors", async () => {
     const service: MonitoredServiceRecord = {
-      id: "svc-jamplus",
-      name: "BE-JAMPLUS",
-      baseUrl: "https://jamplus.example.com",
+      id: "svc-gitdaily",
+      name: "GitDaily AI",
+      baseUrl: "https://gitdaily-ai.vercel.app",
       healthPath: "/api/health",
       alertWebhookUrl: "https://discord.com/api/webhooks/111/222",
       checkIntervalSec: 30,

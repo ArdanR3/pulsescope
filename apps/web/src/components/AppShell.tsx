@@ -5,13 +5,15 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 const NAV_ITEMS = [
-  { href: "/", label: "Overview" },
+  { href: "/", label: "Anatomi" },
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/incidents", label: "Insiden" },
-  { href: "/settings", label: "Pengaturan Target" },
+  { href: "/settings", label: "Pengaturan" },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const isLanding = pathname === "/";
 
   return (
     <>
@@ -21,26 +23,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="topbar">
         <div className="topbar-inner">
           <Link href="/" className="brand">
-            <span className="brand-mark" aria-hidden="true">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
-                <path
-                  d="M1.5 8.5H4.2L6.1 3.2L8.9 12.6L11.1 7.2L12.3 8.5H14.5"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
-            </span>
-            <span>PulseScope</span>
+            pulsescope<span className="brand-dot">.</span>
           </Link>
 
-          <nav className="nav-links" aria-label="Navigasi utama">
+          <nav className="nav-pill-track" aria-label="Navigasi utama">
             {NAV_ITEMS.map((item) => {
               const isActive =
                 item.href === "/"
-                  ? pathname === "/" || pathname.startsWith("/services/")
-                  : pathname.startsWith(item.href);
+                  ? pathname === "/"
+                  : item.href === "/dashboard"
+                    ? pathname === "/dashboard" || pathname.startsWith("/services/")
+                    : pathname.startsWith(item.href);
 
               return (
                 <Link
@@ -54,10 +47,25 @@ export function AppShell({ children }: { children: ReactNode }) {
               );
             })}
           </nav>
+
+          <div className="topbar-actions">
+            {isLanding ? (
+              <Link href="/dashboard" className="btn btn-primary btn-compact">
+                Buka Dashboard <span aria-hidden="true">→</span>
+              </Link>
+            ) : (
+              <Link href="/settings?wizard=1" className="btn btn-primary btn-compact">
+                + Tambah Target
+              </Link>
+            )}
+          </div>
         </div>
       </header>
 
-      <main id="main-content" className="page-container">
+      <main
+        id="main-content"
+        className={`page-container${isLanding ? " is-landing" : ""}`}
+      >
         {children}
       </main>
     </>

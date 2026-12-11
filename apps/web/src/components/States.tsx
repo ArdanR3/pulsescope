@@ -52,11 +52,51 @@ export function SdkQuickstartEmptyState({
           {copied ? "Cuplikan Tersalin" : "Salin Cuplikan SDK"}
         </button>
         {showSettingsCta && (
-          <Link href="/settings" className="btn btn-primary">
-            Tambah Target API
+          <Link href="/settings?wizard=1" className="btn btn-primary">
+            + Tambah Target API
           </Link>
         )}
       </div>
+    </div>
+  );
+}
+
+export function DemoModeBanner() {
+  const [exiting, setExiting] = useState(false);
+
+  const handleExitDemo = async () => {
+    setExiting(true);
+    try {
+      await fetch("/api/demo-mode", { method: "DELETE" });
+    } finally {
+      window.location.reload();
+    }
+  };
+
+  return (
+    <div
+      className="notice-box is-warning"
+      role="status"
+      style={{
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "space-between",
+        gap: 12,
+        flexWrap: "wrap",
+      }}
+    >
+      <div>
+        <strong>Mode Demo (Data Simulasi)</strong> aktif karena PostgreSQL lokal belum menyala.
+        Nyalakan PostgreSQL lalu klik tombol di kanan untuk kembali ke data asli.
+      </div>
+      <button
+        type="button"
+        className="btn btn-compact"
+        disabled={exiting}
+        onClick={handleExitDemo}
+      >
+        {exiting ? "Menyambungkan..." : "Keluar Mode Demo"}
+      </button>
     </div>
   );
 }
@@ -68,6 +108,17 @@ export function DatabaseErrorState({
   title?: string;
   detail?: string;
 }) {
+  const [enteringDemo, setEnteringDemo] = useState(false);
+
+  const handleEnterDemo = async () => {
+    setEnteringDemo(true);
+    try {
+      await fetch("/api/demo-mode", { method: "POST" });
+    } finally {
+      window.location.reload();
+    }
+  };
+
   return (
     <section className="card" role="alert" aria-live="assertive">
       <div className="card-body">
@@ -80,13 +131,23 @@ export function DatabaseErrorState({
               "PulseScope tidak dapat membaca data metrik karena PostgreSQL belum berjalan atau DATABASE_URL belum cocok."}
           </p>
           <p className="mono" style={{ margin: 0, fontSize: 13 }}>
-            Periksa layanan database lalu muat ulang halaman ini.
+            Nyalakan PostgreSQL lokal atau masuk Mode Demo untuk meninjau dashboard dengan data simulasi.
           </p>
         </div>
         <div className="form-actions">
           <button
             type="button"
             className="btn btn-primary"
+            disabled={enteringDemo}
+            onClick={handleEnterDemo}
+          >
+            {enteringDemo
+              ? "Memuat Mode Demo..."
+              : "Masuk Mode Demo (Data Simulasi) →"}
+          </button>
+          <button
+            type="button"
+            className="btn"
             onClick={() => window.location.reload()}
           >
             Muat Ulang Halaman
@@ -104,15 +165,15 @@ export function DashboardSkeleton({ title = "Memuat data observability..." }: { 
   return (
     <div className="section-stack" aria-busy="true" aria-label={title}>
       <div className="page-header">
-        <div style={{ width: "100%", maxWidth: 360 }}>
-          <div className="skeleton-bar" style={{ height: 24, width: "65%", marginBottom: 10 }} />
+        <div style={{ width: "100%", maxWidth: 380 }}>
+          <div className="skeleton-bar" style={{ height: 28, width: "68%", marginBottom: 10 }} />
           <div className="skeleton-bar" style={{ height: 14, width: "90%" }} />
         </div>
       </div>
 
       <div className="card">
         <div className="card-header">
-          <div className="skeleton-bar" style={{ height: 16, width: 220 }} />
+          <div className="skeleton-bar" style={{ height: 18, width: 240 }} />
         </div>
         {[0, 1, 2, 3].map((row) => (
           <div className="skeleton-row" key={row}>

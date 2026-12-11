@@ -19,7 +19,7 @@ function parseArg(name, fallback) {
 const baseUrl = parseArg("--url", process.env.BASE_URL || "http://127.0.0.1:3099").replace(/\/+$/, "");
 const apiKey = parseArg(
   "--api-key",
-  process.env.API_KEY || "ps_live_demo_jamplus_0000000000000000000000000001"
+  process.env.API_KEY || "ps_live_demo_gitdaily_0000000000000000000000000001"
 );
 const vus = Number(parseArg("--vus", "30"));
 const durationSec = Number(parseArg("--duration", "30"));

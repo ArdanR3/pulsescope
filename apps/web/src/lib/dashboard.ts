@@ -60,6 +60,16 @@ export interface LatencySeriesPoint {
   errorRatePct: number;
 }
 
+export interface GlobalStatusDistribution {
+  totalRequests: number;
+  ok200Count: number;
+  ok200Pct: number;
+  other2xx3xxCount: number;
+  other2xx3xxPct: number;
+  err5xxCount: number;
+  err5xxPct: number;
+}
+
 export interface HealthCheckHistoryItem {
   id: number;
   isUp: boolean;
@@ -618,7 +628,7 @@ export async function querySlowestRoutesGlobal(
      INNER JOIN services s ON s.id = rm.service_id
      WHERE rm.recorded_at >= NOW() - $1::interval
      GROUP BY rm.service_id, s.name, rm.route_pattern, rm.method
-     ORDER BY percentile_cont(0.95) WITHIN GROUP (ORDER BY rm.latency_ms) DESC
+     ORDER BY percentile_cont(0.99) WITHIN GROUP (ORDER BY rm.latency_ms) DESC
      LIMIT $2`,
     [intervalSql, limit]
   );
@@ -635,6 +645,79 @@ export async function querySlowestRoutesGlobal(
     p99Ms: Number(row.p99_ms),
     errorRatePct: Number(row.error_rate_pct),
   }));
+}
+
+export async function queryGlobalTimeSeries(
+  db: Queryable,
+  window: MetricsWindow = "1h"
+): Promise<LatencySeriesPoint[]> {
+  const { intervalSql, bucketSeconds } = RANGE_SQL_CONFIG[window];
+  const res = await db.query<RawTimeSeriesRow>(
+    `SELECT
+       to_timestamp(floor(extract(epoch from recorded_at) / $2) * $2) AS bucket_at,
+       COUNT(*)::text AS total_requests,
+       ROUND(percentile_cont(0.50) WITHIN GROUP (ORDER BY latency_ms)::numeric, 2)::text AS p50_ms,
+       ROUND(percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms)::numeric, 2)::text AS p95_ms,
+       ROUND(percentile_cont(0.99) WITHIN GROUP (ORDER BY latency_ms)::numeric, 2)::text AS p99_ms,
+       ROUND(100.0 * COUNT(*) FILTER (WHERE status_code >= 500) / COUNT(*), 2)::text AS error_rate_pct
+     FROM request_metrics
+     WHERE recorded_at >= NOW() - $1::interval
+     GROUP BY bucket_at
+     ORDER BY bucket_at ASC`,
+    [intervalSql, bucketSeconds]
+  );
+
+  return res.rows.map((row) => ({
+    bucketAt: toIsoString(row.bucket_at),
+    totalRequests: Number(row.total_requests),
+    p50Ms: Number(row.p50_ms),
+    p95Ms: Number(row.p95_ms),
+    p99Ms: Number(row.p99_ms),
+    errorRatePct: Number(row.error_rate_pct),
+  }));
+}
+
+interface RawStatusDistRow {
+  total_requests: string;
+  ok_200: string;
+  other_2xx_3xx: string;
+  err_5xx: string;
+}
+
+export async function queryGlobalStatusDistribution(
+  db: Queryable,
+  window: MetricsWindow = "1h"
+): Promise<GlobalStatusDistribution> {
+  const { intervalSql } = RANGE_SQL_CONFIG[window];
+  const res = await db.query<RawStatusDistRow>(
+    `SELECT
+       COUNT(*)::text AS total_requests,
+       COUNT(*) FILTER (WHERE status_code = 200)::text AS ok_200,
+       COUNT(*) FILTER (WHERE status_code >= 201 AND status_code < 400)::text AS other_2xx_3xx,
+       COUNT(*) FILTER (WHERE status_code >= 500)::text AS err_5xx
+     FROM request_metrics
+     WHERE recorded_at >= NOW() - $1::interval`,
+    [intervalSql]
+  );
+
+  const row = res.rows[0];
+  const totalRequests = Number(row?.total_requests ?? "0");
+  const ok200Count = Number(row?.ok_200 ?? "0");
+  const other2xx3xxCount = Number(row?.other_2xx_3xx ?? "0");
+  const err5xxCount = Number(row?.err_5xx ?? "0");
+
+  const toPct = (count: number) =>
+    totalRequests > 0 ? Math.round((count / totalRequests) * 10000) / 100 : 0;
+
+  return {
+    totalRequests,
+    ok200Count,
+    ok200Pct: toPct(ok200Count),
+    other2xx3xxCount,
+    other2xx3xxPct: toPct(other2xx3xxCount),
+    err5xxCount,
+    err5xxPct: toPct(err5xxCount),
+  };
 }
 
 interface RawTimeSeriesRow {

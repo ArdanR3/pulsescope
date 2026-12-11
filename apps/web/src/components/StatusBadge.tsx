@@ -5,7 +5,7 @@ export function ServiceStatusBadge({ status }: { status: ServiceHealthStatus }) 
     return (
       <span className="badge badge-down">
         <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true">
-          <rect x="1" y="1" width="6" height="6" rx="1" fill="currentColor" />
+          <rect x="1" y="1" width="6" height="6" rx="1.2" fill="currentColor" />
         </svg>
         DOWN
       </span>
@@ -49,7 +49,7 @@ export function IncidentStatusBadge({ status }: { status: "OPEN" | "RESOLVED" })
     return (
       <span className="badge badge-down">
         <svg width="8" height="8" viewBox="0 0 8 8" aria-hidden="true">
-          <rect x="1" y="1" width="6" height="6" rx="1" fill="currentColor" />
+          <rect x="1" y="1" width="6" height="6" rx="1.2" fill="currentColor" />
         </svg>
         OPEN
       </span>

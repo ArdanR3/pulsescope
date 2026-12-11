@@ -5,6 +5,11 @@ import {
   parseMetricsRange,
   queryServiceDetail,
 } from "@/lib/dashboard";
+import {
+  getDemoServiceDetail,
+  hasDemoCookie,
+  shouldAutoUseDemoMode,
+} from "@/lib/demoData";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -28,6 +33,17 @@ export async function GET(
   const url = new URL(request.url);
   const range = parseMetricsRange(url.searchParams.get("range"));
 
+  if (shouldAutoUseDemoMode()) {
+    const demoDetail = getDemoServiceDetail(id, range);
+    if (!demoDetail) {
+      return NextResponse.json(
+        { error: "Layanan demo tidak ditemukan." },
+        { status: 404 }
+      );
+    }
+    return NextResponse.json(demoDetail);
+  }
+
   try {
     const db = getDbPool();
     const detail = await queryServiceDetail(db, id, range);
@@ -39,6 +55,16 @@ export async function GET(
     }
     return NextResponse.json(detail);
   } catch (error) {
+    if (hasDemoCookie(request.headers.get("cookie"))) {
+      const demoDetail = getDemoServiceDetail(id, range);
+      if (!demoDetail) {
+        return NextResponse.json(
+          { error: "Layanan demo tidak ditemukan." },
+          { status: 404 }
+        );
+      }
+      return NextResponse.json(demoDetail);
+    }
     console.error("[pulsescope] GET /api/services/[id]/metrics error:", error);
     return NextResponse.json(
       { error: "Gagal mengambil metrik latensi dari database." },

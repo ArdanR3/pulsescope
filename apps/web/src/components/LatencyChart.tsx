@@ -21,8 +21,8 @@ interface LatencyChartProps {
 }
 
 const CHART_WIDTH = 760;
-const CHART_HEIGHT = 270;
-const PAD = { top: 20, right: 20, bottom: 34, left: 56 };
+const CHART_HEIGHT = 276;
+const PAD = { top: 22, right: 20, bottom: 34, left: 56 };
 const PLOT_W = CHART_WIDTH - PAD.left - PAD.right;
 const PLOT_H = CHART_HEIGHT - PAD.top - PAD.bottom;
 
@@ -61,7 +61,9 @@ export function LatencyChart({
   };
 
   const buildPolyline = (pick: (pt: LatencySeriesPoint) => number) =>
-    series.map((pt, idx) => `${getX(idx).toFixed(1)},${getY(pick(pt)).toFixed(1)}`).join(" ");
+    series
+      .map((pt, idx) => `${getX(idx).toFixed(1)},${getY(pick(pt)).toFixed(1)}`)
+      .join(" ");
 
   const yTicks = [0, 0.25, 0.5, 0.75, 1].map((fraction) => ({
     value: Math.round(yMax * fraction),
@@ -92,12 +94,12 @@ export function LatencyChart({
           </p>
         </div>
 
-        <div className="segmented" role="group" aria-label="Rentang waktu metrik">
+        <div className="pill-group" role="group" aria-label="Rentang waktu metrik">
           {(["15m", "1h", "24h"] as MetricsWindow[]).map((option) => (
             <button
               key={option}
               type="button"
-              className="segmented-btn"
+              className="pill-tab num"
               aria-pressed={range === option}
               disabled={loading}
               onClick={() => {
@@ -150,13 +152,13 @@ export function LatencyChart({
                 <span>
                   Waktu: <strong>{formatAxisTime(activePoint.bucketAt, range)}</strong>
                 </span>
-                <span style={{ color: "var(--chart-p50)", fontWeight: 600 }}>
+                <span style={{ color: "var(--chart-p50)", fontWeight: 700 }}>
                   p50: {formatMs(activePoint.p50Ms)}
                 </span>
-                <span style={{ color: "var(--chart-p95)", fontWeight: 600 }}>
+                <span style={{ color: "var(--accent-text)", fontWeight: 700 }}>
                   p95: {formatMs(activePoint.p95Ms)}
                 </span>
-                <span style={{ color: "var(--chart-p99)", fontWeight: 600 }}>
+                <span style={{ color: "var(--chart-p99)", fontWeight: 700 }}>
                   p99: {formatMs(activePoint.p99Ms)}
                 </span>
                 <span>5xx: {formatPct(activePoint.errorRatePct)}</span>
@@ -178,15 +180,15 @@ export function LatencyChart({
                       y1={tick.y}
                       x2={CHART_WIDTH - PAD.right}
                       y2={tick.y}
-                      stroke="#E2E8F0"
-                      strokeWidth="1"
+                      stroke="#EFECE6"
+                      strokeWidth="1.2"
                     />
                     <text
                       x={PAD.left - 8}
                       y={tick.y + 4}
                       textAnchor="end"
                       fontSize="11"
-                      fill="#475569"
+                      fill="#57534E"
                       style={{ fontVariantNumeric: "tabular-nums" }}
                     >
                       {tick.value}ms
@@ -200,8 +202,8 @@ export function LatencyChart({
                   y1={thresholdY}
                   x2={CHART_WIDTH - PAD.right}
                   y2={thresholdY}
-                  stroke="#64748B"
-                  strokeWidth="1.5"
+                  stroke="#78716C"
+                  strokeWidth="1.6"
                   strokeDasharray="5 4"
                 />
 
@@ -209,7 +211,7 @@ export function LatencyChart({
                   <>
                     <polyline
                       fill="none"
-                      stroke="#0F4C81"
+                      stroke="#141413"
                       strokeWidth="2.4"
                       strokeLinejoin="round"
                       strokeLinecap="round"
@@ -217,8 +219,8 @@ export function LatencyChart({
                     />
                     <polyline
                       fill="none"
-                      stroke="#B45309"
-                      strokeWidth="2.4"
+                      stroke="#EA580C"
+                      strokeWidth="2.6"
                       strokeLinejoin="round"
                       strokeLinecap="round"
                       points={buildPolyline((pt) => pt.p95Ms)}
@@ -245,36 +247,35 @@ export function LatencyChart({
                           y1={PAD.top}
                           x2={cx}
                           y2={PAD.top + PLOT_H}
-                          stroke="#94A3B8"
-                          strokeWidth="1"
+                          stroke="#A8A29E"
+                          strokeWidth="1.2"
                           strokeDasharray="3 3"
                         />
                       )}
                       <circle
                         cx={cx}
                         cy={getY(pt.p99Ms)}
-                        r={isFocused || series.length === 1 ? 4.5 : 2.8}
+                        r={isFocused || series.length === 1 ? 4.6 : 2.9}
                         fill="#B91C1C"
                         stroke="#FFFFFF"
-                        strokeWidth="1.2"
+                        strokeWidth="1.3"
                       />
                       <circle
                         cx={cx}
                         cy={getY(pt.p95Ms)}
-                        r={isFocused || series.length === 1 ? 4.5 : 2.8}
-                        fill="#B45309"
+                        r={isFocused || series.length === 1 ? 4.8 : 3.0}
+                        fill="#EA580C"
                         stroke="#FFFFFF"
-                        strokeWidth="1.2"
+                        strokeWidth="1.3"
                       />
                       <circle
                         cx={cx}
                         cy={getY(pt.p50Ms)}
-                        r={isFocused || series.length === 1 ? 4.5 : 2.8}
-                        fill="#0F4C81"
+                        r={isFocused || series.length === 1 ? 4.6 : 2.9}
+                        fill="#141413"
                         stroke="#FFFFFF"
-                        strokeWidth="1.2"
+                        strokeWidth="1.3"
                       />
-                      {/* Transparent accessible hit target */}
                       <rect
                         x={cx - 12}
                         y={PAD.top}
@@ -317,7 +318,7 @@ export function LatencyChart({
                       y={CHART_HEIGHT - 10}
                       textAnchor={anchor}
                       fontSize="11"
-                      fill="#475569"
+                      fill="#57534E"
                       style={{ fontVariantNumeric: "tabular-nums" }}
                     >
                       {formatAxisTime(pt.bucketAt, range)}

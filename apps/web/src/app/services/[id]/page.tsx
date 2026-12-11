@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getDbPool } from "@/lib/db";
@@ -6,9 +7,14 @@ import {
   queryServiceDetail,
   type ServiceDetailPayload,
 } from "@/lib/dashboard";
+import {
+  DEMO_COOKIE_NAME,
+  getDemoServiceDetail,
+  shouldAutoUseDemoMode,
+} from "@/lib/demoData";
 import { formatMs, formatPct } from "@/lib/format";
 import { ServiceDetailClient } from "@/components/ServiceDetailClient";
-import { DatabaseErrorState } from "@/components/States";
+import { DatabaseErrorState, DemoModeBanner } from "@/components/States";
 import { ServiceStatusBadge } from "@/components/StatusBadge";
 
 export const dynamic = "force-dynamic";
@@ -25,15 +31,27 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
 
   let detail: ServiceDetailPayload | null = null;
   let dbError: string | null = null;
+  let isDemoMode = false;
 
-  try {
-    const db = getDbPool();
-    detail = await queryServiceDetail(db, id, "1h");
-  } catch (error) {
-    dbError =
-      error instanceof Error
-        ? error.message
-        : "Gagal mengambil detail layanan dari PostgreSQL.";
+  if (shouldAutoUseDemoMode()) {
+    isDemoMode = true;
+    detail = getDemoServiceDetail(id, "1h");
+  } else {
+    try {
+      const db = getDbPool();
+      detail = await queryServiceDetail(db, id, "1h");
+    } catch (error) {
+      const cookieStore = await cookies();
+      if (cookieStore.get(DEMO_COOKIE_NAME)?.value === "1") {
+        isDemoMode = true;
+        detail = getDemoServiceDetail(id, "1h");
+      } else {
+        dbError =
+          error instanceof Error
+            ? error.message
+            : "Gagal mengambil detail layanan dari PostgreSQL.";
+      }
+    }
   }
 
   if (dbError) {
@@ -41,10 +59,10 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
       <div className="section-stack">
         <div className="page-header">
           <div>
-            <Link href="/" className="card-caption">
-              ← Kembali ke Overview
+            <Link href="/dashboard" className="card-caption">
+              ← Kembali ke Dashboard
             </Link>
-            <h1 className="page-title" style={{ marginTop: 4 }}>
+            <h1 className="page-title" style={{ marginTop: 6 }}>
               Detail Layanan
             </h1>
           </div>
@@ -62,20 +80,22 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
 
   return (
     <div className="section-stack">
+      {isDemoMode && <DemoModeBanner />}
+
       <section className="card">
         <div className="card-body">
           <div className="page-header" style={{ marginBottom: 0 }}>
             <div>
-              <Link href="/" className="card-caption">
-                ← Kembali ke Overview
+              <Link href="/dashboard" className="eyebrow" style={{ marginBottom: 4 }}>
+                ← KEMBALI KE DASHBOARD
               </Link>
               <div
                 style={{
                   display: "flex",
                   alignItems: "center",
-                  gap: 10,
+                  gap: 12,
                   flexWrap: "wrap",
-                  marginTop: 6,
+                  marginTop: 4,
                 }}
               >
                 <h1 className="page-title">{service.name}</h1>
@@ -100,7 +120,9 @@ export default async function ServiceDetailPage({ params }: ServiceDetailPagePro
           </div>
           <div>
             <div className="meta-item-label">p95 (1 Jam)</div>
-            <div className="meta-item-value">{formatMs(service.p95Ms1h)}</div>
+            <div className="meta-item-value" style={{ color: "var(--accent-text)" }}>
+              {formatMs(service.p95Ms1h)}
+            </div>
           </div>
           <div>
             <div className="meta-item-label">p99 (1 Jam)</div>

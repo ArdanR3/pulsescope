@@ -33,10 +33,10 @@ export function IncidentsClient({
           </p>
         </div>
 
-        <div className="segmented" role="group" aria-label="Filter status insiden">
+        <div className="pill-group" role="group" aria-label="Filter status insiden">
           <button
             type="button"
-            className="segmented-btn num"
+            className="pill-tab num"
             aria-pressed={filter === "ALL"}
             onClick={() => setFilter("ALL")}
           >
@@ -44,7 +44,7 @@ export function IncidentsClient({
           </button>
           <button
             type="button"
-            className="segmented-btn num"
+            className="pill-tab num"
             aria-pressed={filter === "OPEN"}
             onClick={() => setFilter("OPEN")}
           >
@@ -52,7 +52,7 @@ export function IncidentsClient({
           </button>
           <button
             type="button"
-            className="segmented-btn num"
+            className="pill-tab num"
             aria-pressed={filter === "RESOLVED"}
             onClick={() => setFilter("RESOLVED")}
           >
@@ -96,7 +96,7 @@ export function IncidentsClient({
                 <td data-label="Aturan">
                   <span className="method-pill mono">{item.ruleType}</span>
                 </td>
-                <td data-label="Durasi" className="align-right num" style={{ fontWeight: 600 }}>
+                <td data-label="Durasi" className="align-right num" style={{ fontWeight: 700 }}>
                   {item.downtimeFormatted}
                 </td>
                 <td data-label="Dibuka" className="align-right num">

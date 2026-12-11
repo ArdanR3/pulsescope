@@ -1,6 +1,11 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
 import { isValidUuid, queryIncidentsList } from "@/lib/dashboard";
+import {
+  getDemoIncidentsList,
+  hasDemoCookie,
+  shouldAutoUseDemoMode,
+} from "@/lib/demoData";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,6 +27,16 @@ export async function GET(request: Request): Promise<NextResponse> {
     );
   }
 
+  if (shouldAutoUseDemoMode()) {
+    return NextResponse.json({
+      incidents: getDemoIncidentsList({
+        status: statusFilter,
+        serviceId: serviceIdParam ?? undefined,
+      }),
+      demoMode: true,
+    });
+  }
+
   try {
     const db = getDbPool();
     const incidents = await queryIncidentsList(db, {
@@ -30,6 +45,15 @@ export async function GET(request: Request): Promise<NextResponse> {
     });
     return NextResponse.json({ incidents });
   } catch (error) {
+    if (hasDemoCookie(request.headers.get("cookie"))) {
+      return NextResponse.json({
+        incidents: getDemoIncidentsList({
+          status: statusFilter,
+          serviceId: serviceIdParam ?? undefined,
+        }),
+        demoMode: true,
+      });
+    }
     console.error("[pulsescope] GET /api/incidents error:", error);
     return NextResponse.json(
       { error: "Gagal memuat riwayat insiden dari database." },

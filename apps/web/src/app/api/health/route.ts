@@ -1,10 +1,19 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
+import { shouldAutoUseDemoMode } from "@/lib/demoData";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET(): Promise<NextResponse> {
+  if (shouldAutoUseDemoMode()) {
+    return NextResponse.json({
+      status: "ok",
+      db: "demo-mode",
+      latencyMs: 0,
+    });
+  }
+
   const start = performance.now();
   try {
     const db = getDbPool();
