@@ -26,6 +26,7 @@ export function formatTimestampShort(iso: string | null | undefined): string {
     minute: "2-digit",
     second: "2-digit",
     hour12: false,
+    timeZone: "Asia/Jakarta",
   }).format(date);
 }
 
@@ -39,11 +40,13 @@ export function formatAxisTime(iso: string, range: "15m" | "1h" | "24h"): string
       hour: "2-digit",
       minute: "2-digit",
       hour12: false,
+      timeZone: "Asia/Jakarta",
     }).format(date);
   }
   return new Intl.DateTimeFormat("id-ID", {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
+    timeZone: "Asia/Jakarta",
   }).format(date);
 }

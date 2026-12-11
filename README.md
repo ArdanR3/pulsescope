@@ -1,5 +1,7 @@
 # pulsescope.
 
+**Live Demo:** https://pulsescope-lovat.vercel.app · **Dashboard:** https://pulsescope-lovat.vercel.app/dashboard
+
 Lightweight API observability, latency percentile (`p50`/`p95`/`p99`) monitoring, scheduled health checks, and anti-spam incident alerting built with TypeScript, Next.js 15, interactive SVG technical anatomy UI, and PostgreSQL / TimescaleDB.
 
 Designed to monitor production backends (Express and Next.js Route Handlers) without blocking application traffic or adding heavy observability vendor lock-in.
