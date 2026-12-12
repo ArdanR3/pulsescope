@@ -1,3 +1,4 @@
+import { isAdminAuthRequired } from "@/lib/adminAuth";
 import { getDbPool } from "@/lib/db";
 import { queryServicesOverview } from "@/lib/dashboard";
 import { LandingTourClient } from "@/components/LandingTourClient";
@@ -29,5 +30,10 @@ export default async function LandingPage() {
     // Keep verified benchmark defaults when PostgreSQL is offline
   }
 
-  return <LandingTourClient telemetry={telemetry} />;
+  return (
+    <LandingTourClient
+      telemetry={telemetry}
+      adminAuthRequired={isAdminAuthRequired()}
+    />
+  );
 }

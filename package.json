@@ -9,7 +9,7 @@
   "scripts": {
     "dev:web": "npm --workspace=@pulsescope/web run dev",
     "dev:worker": "npm --workspace=@pulsescope/worker run dev",
-    "build:packages": "npm --workspace=@pulsescope/shared run build && npm --workspace=@pulsescope/sdk-node run build",
+    "build:packages": "npm --workspace=@pulsescope/shared run build && npm --workspace=@pulsescope/sdk-node run build && npm --workspace=@pulsescope/worker run build",
     "build": "npm run build:packages && npm --workspace=@pulsescope/web run build && npm --workspace=@pulsescope/worker run build",
     "typecheck": "npm run build:packages && npm --workspace=@pulsescope/web run typecheck && npm --workspace=@pulsescope/worker run typecheck",
     "test": "vitest run",
@@ -26,5 +26,9 @@
     "tsx": "^4.19.3",
     "typescript": "^5.8.2",
     "vitest": "^3.1.1"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23"
   }
 }

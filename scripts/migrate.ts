@@ -7,7 +7,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SQL_PATH = path.resolve(__dirname, "../sql/001_init.sql");
 
 async function main(): Promise<void> {
-  const pool = createScriptPool();
+  const pool = createScriptPool(true);
   try {
     const sql = await readFile(SQL_PATH, "utf8");
     await pool.query(sql);

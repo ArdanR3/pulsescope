@@ -17,12 +17,18 @@ interface AddTargetWizardModalProps {
   open: boolean;
   onClose: () => void;
   onServiceCreated?: (service: ServiceOverviewItem) => void;
+  adminAuthRequired?: boolean;
+  adminToken?: string;
+  onAdminTokenChange?: (token: string) => void;
 }
 
 export function AddTargetWizardModal({
   open,
   onClose,
   onServiceCreated,
+  adminAuthRequired = false,
+  adminToken: externalAdminToken,
+  onAdminTokenChange,
 }: AddTargetWizardModalProps) {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [name, setName] = useState("");
@@ -31,6 +37,14 @@ export function AddTargetWizardModal({
   const [checkIntervalSec, setCheckIntervalSec] = useState("30");
   const [latencyThresholdMs, setLatencyThresholdMs] = useState("500");
   const [alertWebhookUrl, setAlertWebhookUrl] = useState("");
+  const [internalAdminToken, setInternalAdminToken] = useState("");
+
+  const effectiveAdminToken =
+    externalAdminToken !== undefined ? externalAdminToken : internalAdminToken;
+  const updateAdminToken = (nextValue: string) => {
+    setInternalAdminToken(nextValue);
+    onAdminTokenChange?.(nextValue);
+  };
 
   const [stepError, setStepError] = useState<string | null>(null);
   const [pinging, setPinging] = useState(false);
@@ -93,9 +107,13 @@ export function AddTargetWizardModal({
     setPingResult(null);
     setPinging(true);
     try {
+      const headers: Record<string, string> = { "content-type": "application/json" };
+      if (effectiveAdminToken.trim()) {
+        headers["x-admin-token"] = effectiveAdminToken.trim();
+      }
       const response = await fetch("/api/services/test-ping", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers,
         body: JSON.stringify({
           baseUrl: baseUrl.trim(),
           healthPath: healthPath.trim() || "/api/health",
@@ -120,9 +138,13 @@ export function AddTargetWizardModal({
     setSubmitting(true);
 
     try {
+      const headers: Record<string, string> = { "content-type": "application/json" };
+      if (effectiveAdminToken.trim()) {
+        headers["x-admin-token"] = effectiveAdminToken.trim();
+      }
       const response = await fetch("/api/services", {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers,
         body: JSON.stringify({
           name: name.trim(),
           baseUrl: baseUrl.trim(),
@@ -368,6 +390,23 @@ export function AddTargetWizardModal({
                   </p>
                 </div>
 
+                {adminAuthRequired && (
+                  <div className="field">
+                    <label htmlFor="wiz-admin-token-ping" className="field-label">
+                      Admin Token (wajib untuk aksi admin di produksi)
+                    </label>
+                    <input
+                      id="wiz-admin-token-ping"
+                      type="password"
+                      className="input mono"
+                      autoComplete="off"
+                      placeholder="Masukkan ADMIN_TOKEN..."
+                      value={effectiveAdminToken}
+                      onChange={(e) => updateAdminToken(e.target.value)}
+                    />
+                  </div>
+                )}
+
                 <div>
                   <button
                     type="button"
@@ -449,6 +488,23 @@ export function AddTargetWizardModal({
                     Hanya domain resmi discord.com, discordapp.com, atau api.telegram.org yang diizinkan.
                   </span>
                 </div>
+
+                {adminAuthRequired && (
+                  <div className="field field-full">
+                    <label htmlFor="wiz-admin-token" className="field-label">
+                      Admin Token (x-admin-token)
+                    </label>
+                    <input
+                      id="wiz-admin-token"
+                      type="password"
+                      className="input mono"
+                      autoComplete="off"
+                      placeholder="Masukkan ADMIN_TOKEN untuk menyimpan target..."
+                      value={effectiveAdminToken}
+                      onChange={(e) => updateAdminToken(e.target.value)}
+                    />
+                  </div>
+                )}
               </form>
             )}
 

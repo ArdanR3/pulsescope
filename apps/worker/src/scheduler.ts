@@ -125,6 +125,42 @@ export class PulseScopeWorker {
     return run;
   }
 
+  public async runCronTick(now: Date = new Date()): Promise<{
+    checkedCount: number;
+    services: Array<{
+      id: string;
+      name: string;
+      isUp: boolean;
+      httpStatus: number | null;
+      responseMs: number;
+      downAction: string;
+      slowAction: string;
+    }>;
+  }> {
+    const services = await this.repository.listMonitoredServices();
+    const results: Array<{
+      id: string;
+      name: string;
+      isUp: boolean;
+      httpStatus: number | null;
+      responseMs: number;
+      downAction: string;
+      slowAction: string;
+    }> = [];
+
+    for (const service of services) {
+      const outcome = await this.checkSingleService(service, now);
+      if (outcome) {
+        results.push(outcome);
+      }
+    }
+
+    return {
+      checkedCount: results.length,
+      services: results,
+    };
+  }
+
   private async executeTick(now: Date): Promise<void> {
     let services: MonitoredServiceRecord[];
     try {
@@ -154,7 +190,15 @@ export class PulseScopeWorker {
   private async checkSingleService(
     service: MonitoredServiceRecord,
     now: Date
-  ): Promise<void> {
+  ): Promise<{
+    id: string;
+    name: string;
+    isUp: boolean;
+    httpStatus: number | null;
+    responseMs: number;
+    downAction: string;
+    slowAction: string;
+  } | null> {
     try {
       const targetUrl = buildTargetHealthUrl(service.baseUrl, service.healthPath);
       const checkResult = await this.healthCheckFn(targetUrl, {
@@ -204,12 +248,23 @@ export class PulseScopeWorker {
         now,
       });
       await this.applyIncidentDecision(service, openSlowIncident, slowDecision, now);
+
+      return {
+        id: service.id,
+        name: service.name,
+        isUp: checkResult.isUp,
+        httpStatus: checkResult.httpStatus,
+        responseMs: checkResult.responseMs,
+        downAction: downDecision.action,
+        slowAction: slowDecision.action,
+      };
     } catch (error) {
       this.logger.error(
         `Error evaluating service ${service.name}: ${
           error instanceof Error ? error.message : String(error)
         }`
       );
+      return null;
     }
   }
 

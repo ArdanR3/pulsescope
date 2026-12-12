@@ -11,6 +11,8 @@
   "dependencies": {
     "@pulsescope/sdk-node": "*",
     "@pulsescope/shared": "*",
+    "@pulsescope/worker": "*",
+    "@vercel/functions": "^4.0.0",
     "next": "^15.3.0",
     "pg": "^8.13.3",
     "react": "^19.0.0",

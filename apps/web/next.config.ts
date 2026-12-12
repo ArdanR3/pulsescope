@@ -6,7 +6,7 @@ import type { NextConfig } from "next";
 dotenv.config({ path: path.resolve(__dirname, "../../.env") });
 
 const nextConfig: NextConfig = {
-  transpilePackages: ["@pulsescope/sdk-node", "@pulsescope/shared"],
+  transpilePackages: ["@pulsescope/sdk-node", "@pulsescope/shared", "@pulsescope/worker"],
   poweredByHeader: false,
 };
 

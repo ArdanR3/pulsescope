@@ -73,8 +73,10 @@ const STAGE_COPY: Record<
 
 export function LandingTourClient({
   telemetry,
+  adminAuthRequired = false,
 }: {
   telemetry: PulseDeckTelemetry;
+  adminAuthRequired?: boolean;
 }) {
   const [selectedStage, setSelectedStage] = useState<PulseStageId>("03");
   const [wizardOpen, setWizardOpen] = useState(false);
@@ -177,6 +179,7 @@ export function LandingTourClient({
       <AddTargetWizardModal
         open={wizardOpen}
         onClose={() => setWizardOpen(false)}
+        adminAuthRequired={adminAuthRequired}
       />
     </div>
   );

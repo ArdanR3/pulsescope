@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
+import { isAdminAuthRequired } from "@/lib/adminAuth";
 import { getDbPool } from "@/lib/db";
 import {
   queryGlobalStatusDistribution,
@@ -129,7 +130,7 @@ export default async function DashboardOverviewPage() {
           </div>
         </div>
 
-        <DashboardHeaderAction />
+        <DashboardHeaderAction adminAuthRequired={isAdminAuthRequired()} />
       </div>
 
       {services.length === 0 ? (

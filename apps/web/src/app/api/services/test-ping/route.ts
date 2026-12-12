@@ -1,10 +1,16 @@
 import { NextResponse } from "next/server";
+import { verifyAdminToken } from "@/lib/adminAuth";
 import { executeSsrfSafePing, testPingSchema } from "@/lib/dashboard";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const auth = verifyAdminToken(request);
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
   let payload: unknown;
   try {
     payload = await request.json();

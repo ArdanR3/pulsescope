@@ -10,12 +10,63 @@ import { ServiceStatusBadge } from "./StatusBadge";
 export function SettingsClient({
   initialServices,
   initialWizardOpen = false,
+  adminAuthRequired = false,
 }: {
   initialServices: ServiceOverviewItem[];
   initialWizardOpen?: boolean;
+  adminAuthRequired?: boolean;
 }) {
   const [services, setServices] = useState<ServiceOverviewItem[]>(initialServices);
   const [wizardOpen, setWizardOpen] = useState(initialWizardOpen);
+  const [adminToken, setAdminToken] = useState("");
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [actionFeedback, setActionFeedback] = useState<{
+    type: "error" | "success";
+    message: string;
+  } | null>(null);
+
+  const handleDeleteService = async (svc: ServiceOverviewItem) => {
+    setActionFeedback(null);
+    if (adminAuthRequired && !adminToken.trim()) {
+      setActionFeedback({
+        type: "error",
+        message: "Masukkan Admin Token terlebih dahulu sebelum menghapus target.",
+      });
+      return;
+    }
+
+    setDeletingId(svc.id);
+    try {
+      const headers: Record<string, string> = {};
+      if (adminToken.trim()) {
+        headers["x-admin-token"] = adminToken.trim();
+      }
+      const res = await fetch(`/api/services/${svc.id}`, {
+        method: "DELETE",
+        headers,
+      });
+      const data = (await res.json()) as { deleted?: boolean; error?: string };
+      if (!res.ok) {
+        setActionFeedback({
+          type: "error",
+          message: data.error ?? `Gagal menghapus ${svc.name}.`,
+        });
+        return;
+      }
+      setServices((prev) => prev.filter((item) => item.id !== svc.id));
+      setActionFeedback({
+        type: "success",
+        message: `Target ${svc.name} berhasil dihapus.`,
+      });
+    } catch {
+      setActionFeedback({
+        type: "error",
+        message: "Gagal menghubungi server PulseScope saat menghapus target.",
+      });
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   return (
     <div className="section-stack">
@@ -50,6 +101,33 @@ export function SettingsClient({
               + Tambah Target API <span aria-hidden="true">→</span>
             </button>
           </div>
+
+          {adminAuthRequired && (
+            <div className="field" style={{ marginTop: 18, maxWidth: 420 }}>
+              <label htmlFor="settings-admin-token" className="field-label">
+                Admin Token (diperlukan untuk tambah atau hapus target)
+              </label>
+              <input
+                id="settings-admin-token"
+                type="password"
+                className="input mono"
+                autoComplete="off"
+                placeholder="Masukkan ADMIN_TOKEN..."
+                value={adminToken}
+                onChange={(e) => setAdminToken(e.target.value)}
+              />
+            </div>
+          )}
+
+          {actionFeedback && (
+            <div
+              className={`notice-box ${actionFeedback.type === "error" ? "is-error" : "is-success"}`}
+              role="status"
+              style={{ marginTop: 14 }}
+            >
+              {actionFeedback.message}
+            </div>
+          )}
         </div>
       </section>
 
@@ -80,6 +158,7 @@ export function SettingsClient({
                 <th className="align-right">Interval</th>
                 <th className="align-right">Ambang p95</th>
                 <th>Alert</th>
+                <th className="align-right">Aksi</th>
               </tr>
             </thead>
             <tbody>
@@ -109,6 +188,17 @@ export function SettingsClient({
                   <td data-label="Alert">
                     {svc.hasWebhook ? "Webhook aktif" : "Belum diatur"}
                   </td>
+                  <td data-label="Aksi" className="align-right">
+                    <button
+                      type="button"
+                      className="btn btn-compact"
+                      disabled={deletingId === svc.id}
+                      onClick={() => handleDeleteService(svc)}
+                      style={{ color: "#B91C1C" }}
+                    >
+                      {deletingId === svc.id ? "Menghapus..." : "Hapus"}
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -119,6 +209,9 @@ export function SettingsClient({
       <AddTargetWizardModal
         open={wizardOpen}
         onClose={() => setWizardOpen(false)}
+        adminAuthRequired={adminAuthRequired}
+        adminToken={adminToken}
+        onAdminTokenChange={setAdminToken}
         onServiceCreated={(added) => {
           setServices((prev) => [added, ...prev]);
         }}

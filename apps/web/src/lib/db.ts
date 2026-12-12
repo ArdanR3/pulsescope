@@ -1,3 +1,4 @@
+import { attachDatabasePool } from "@vercel/functions";
 import { Pool, type QueryResult, type QueryResultRow } from "pg";
 
 export interface Queryable {
@@ -23,6 +24,7 @@ export function getDbPool(): Pool {
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 5_000,
     });
+    attachDatabasePool(globalThis.__pulsescopePool);
   }
   return globalThis.__pulsescopePool;
 }

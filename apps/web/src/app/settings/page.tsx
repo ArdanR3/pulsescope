@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { isAdminAuthRequired } from "@/lib/adminAuth";
 import { getDbPool } from "@/lib/db";
 import {
   queryServicesOverview,
@@ -69,6 +70,7 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
         <SettingsClient
           initialServices={services}
           initialWizardOpen={openWizardOnLoad}
+          adminAuthRequired={isAdminAuthRequired()}
         />
       )}
     </div>

@@ -4,7 +4,11 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AddTargetWizardModal } from "./AddTargetWizardModal";
 
-export function DashboardHeaderAction() {
+export function DashboardHeaderAction({
+  adminAuthRequired = false,
+}: {
+  adminAuthRequired?: boolean;
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
 
@@ -21,6 +25,7 @@ export function DashboardHeaderAction() {
       <AddTargetWizardModal
         open={open}
         onClose={() => setOpen(false)}
+        adminAuthRequired={adminAuthRequired}
         onServiceCreated={() => {
           router.refresh();
         }}

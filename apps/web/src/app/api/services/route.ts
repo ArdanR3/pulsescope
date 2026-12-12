@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { verifyAdminToken } from "@/lib/adminAuth";
 import { getDbPool } from "@/lib/db";
 import {
   createMonitoredService,
@@ -43,6 +44,11 @@ export async function GET(request: Request): Promise<NextResponse> {
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
+  const auth = verifyAdminToken(request);
+  if (!auth.ok) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
   let payload: unknown;
   try {
     payload = await request.json();
